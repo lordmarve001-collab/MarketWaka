@@ -14,6 +14,10 @@
     "test": "turbo run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "infra:up": "docker compose -f infra/compose/docker-compose.yml up -d && docker compose -f infra/compose/docker-compose.yml up -d --wait --wait-timeout 180 postgres redis minio mailpit",
+    "infra:down": "docker compose -f infra/compose/docker-compose.yml down",
+    "infra:reset": "docker compose -f infra/compose/docker-compose.yml down -v --remove-orphans",
+    "infra:logs": "docker compose -f infra/compose/docker-compose.yml logs -f",
     "prepare": "husky"
   },
   "lint-staged": {

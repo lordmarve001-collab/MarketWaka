@@ -2,16 +2,17 @@
 
 WhatsApp-native AI bookkeeping and inventory platform for Nigerian informal traders.
 
-## Increment 0 — Task 0.1: monorepo scaffold
+## Increment 0 — foundation
 
-This repository currently contains only the monorepo foundation: pnpm workspaces,
-Turborepo pipelines, shared TypeScript/ESLint/Prettier configuration, and Git hooks.
-No application features exist yet.
+This repository currently contains only the Increment 0 foundation: pnpm workspaces,
+Turborepo pipelines, shared TypeScript/ESLint/Prettier configuration, Git hooks, the
+`@marketwaka/shared` package, and local infrastructure. No application features exist yet.
 
 ### Prerequisites
 
 - Node.js 26.15.0 (see `.nvmrc`; `engines` allows the Node 26 LTS line)
 - pnpm 12.29.0 (see `packageManager` in `package.json`)
+- Docker with Compose v2+ (for local infrastructure)
 
 ### Commands
 
@@ -22,6 +23,25 @@ pnpm typecheck
 pnpm build
 pnpm test
 ```
+
+### Local infrastructure
+
+```sh
+pnpm infra:up     # start PostgreSQL, Redis, MinIO (+bucket init) and Mailpit
+pnpm infra:logs
+pnpm infra:down   # stop containers, keep data volumes
+pnpm infra:reset  # stop containers and drop data volumes
+```
+
+Services and host ports: PostgreSQL 16 on 5432, Redis 7 on 6379, MinIO API on 9000,
+MinIO console on http://localhost:9001, Mailpit UI on http://localhost:8025 and SMTP on 1025. Credentials are the local defaults from `.env.example` (`marketwaka` / `minioadmin`);
+the `minio-init` job creates the `marketwaka-dev` bucket. The `app` Compose profile will
+run api, worker, web and ai from `infra/docker/*.Dockerfile` (wired in Task 0.10).
+
+Note on the MinIO image: the official `minio/minio` Docker Hub images were removed in 2026
+and the upstream project archived. Local infrastructure therefore uses `pgsty/minio`, a
+maintained downstream build pinned to `RELEASE.2026-08-04T00-00-00Z`, with the same
+server/console ports and health endpoint as upstream.
 
 ### Toolchain notes
 
