@@ -18,6 +18,12 @@
     "infra:down": "docker compose -f infra/compose/docker-compose.yml down",
     "infra:reset": "docker compose -f infra/compose/docker-compose.yml down -v --remove-orphans",
     "infra:logs": "docker compose -f infra/compose/docker-compose.yml logs -f",
+    "db:migrate": "pnpm --filter @marketwaka/db run db:migrate",
+    "db:deploy": "pnpm --filter @marketwaka/db run db:deploy",
+    "db:reset": "pnpm --filter @marketwaka/db run db:reset",
+    "db:seed": "pnpm --filter @marketwaka/db run db:seed",
+    "db:studio": "pnpm --filter @marketwaka/db run db:studio",
+    "db:check": "pnpm --filter @marketwaka/db run db:check",
     "prepare": "husky"
   },
   "lint-staged": {

@@ -1,0 +1,41 @@
+{
+  "name": "@marketwaka/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "prisma generate && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint . --max-warnings=0",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:reset": "pnpm run build && prisma migrate reset --force",
+    "db:seed": "pnpm run build && node ./dist/seed.js",
+    "db:studio": "prisma studio",
+    "db:check": "pnpm run build && node ./dist/check.js"
+  },
+  "prisma": {
+    "seed": "node ./dist/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "prisma": "6.19.3",
+    "typescript": "6.0.3"
+  }
+}
