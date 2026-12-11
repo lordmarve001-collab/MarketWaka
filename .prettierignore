@@ -1,0 +1,12 @@
+# dependencies and build output
+node_modules/
+dist/
+build/
+.next/
+.turbo/
+coverage/
+
+# generated / tool-managed files
+pnpm-lock.yaml
+.husky/_/
+**/generated/
