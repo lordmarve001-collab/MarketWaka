@@ -29,6 +29,14 @@ export default tseslint.config(
     },
     rules: {
       "no-console": "error",
+      "@typescript-eslint/no-unused-vars": [
+        "error",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
       "import-x/order": [
         "error",
         {

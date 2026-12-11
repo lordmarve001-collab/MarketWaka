@@ -10,3 +10,6 @@ allowBuilds:
   "@prisma/client": true
   "@prisma/engines": true
   prisma: true
+  "@parcel/watcher": true
+  "@swc/core": true
+  "@scarf/scarf": false
