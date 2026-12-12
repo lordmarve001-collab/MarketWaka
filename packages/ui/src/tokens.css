@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@source ".";
+
+:root {
+  color-scheme: light;
+
+  --mw-primary: #0f7b5f;
+  --mw-primary-hover: color-mix(in srgb, var(--mw-primary) 88%, #000000);
+  --mw-primary-foreground: #ffffff;
+
+  --mw-accent: #e8a317;
+  --mw-accent-foreground: #16201b;
+
+  --mw-danger: #d64545;
+  --mw-danger-hover: color-mix(in srgb, var(--mw-danger) 88%, #ffffff);
+  --mw-danger-foreground: #000000;
+
+  --mw-background: #faf8f4;
+  --mw-surface: #faf8f4;
+  --mw-surface-foreground: #16201b;
+  --mw-card: #ffffff;
+  --mw-card-foreground: #16201b;
+  --mw-foreground: #16201b;
+
+  --mw-muted: #ece7db;
+  --mw-muted-foreground: #59665e;
+
+  --mw-border: #d9d2c2;
+  --mw-ring: #0f7b5f;
+
+  --mw-radius: 12px;
+  --mw-radius-sm: 8px;
+  --mw-radius-lg: 16px;
+
+  --mw-spacing: 4px;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --mw-primary: #0f7b5f;
+  --mw-primary-hover: color-mix(in srgb, var(--mw-primary) 88%, #000000);
+  --mw-primary-foreground: #ffffff;
+
+  --mw-accent: #e8a317;
+  --mw-accent-foreground: #16201b;
+
+  --mw-danger: #d64545;
+  --mw-danger-hover: color-mix(in srgb, var(--mw-danger) 88%, #ffffff);
+  --mw-danger-foreground: #000000;
+
+  --mw-background: #faf8f4;
+  --mw-surface: #faf8f4;
+  --mw-surface-foreground: #16201b;
+  --mw-card: #ffffff;
+  --mw-card-foreground: #16201b;
+  --mw-foreground: #16201b;
+
+  --mw-muted: #ece7db;
+  --mw-muted-foreground: #59665e;
+
+  --mw-border: #d9d2c2;
+  --mw-ring: #0f7b5f;
+
+  --mw-radius: 12px;
+  --mw-radius-sm: 8px;
+  --mw-radius-lg: 16px;
+
+  --mw-spacing: 4px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --mw-primary: #0f7b5f;
+  --mw-primary-hover: color-mix(in srgb, var(--mw-primary) 88%, #000000);
+  --mw-primary-foreground: #ffffff;
+
+  --mw-accent: #e8a317;
+  --mw-accent-foreground: #16201b;
+
+  --mw-danger: #d64545;
+  --mw-danger-hover: color-mix(in srgb, var(--mw-danger) 88%, #ffffff);
+  --mw-danger-foreground: #000000;
+
+  --mw-background: #101412;
+  --mw-surface: #101412;
+  --mw-surface-foreground: #f3efe6;
+  --mw-card: #171e1a;
+  --mw-card-foreground: #f3efe6;
+  --mw-foreground: #f3efe6;
+
+  --mw-muted: #202823;
+  --mw-muted-foreground: #a9b6ac;
+
+  --mw-border: #2d3a32;
+  --mw-ring: #e8a317;
+
+  --mw-radius: 12px;
+  --mw-radius-sm: 8px;
+  --mw-radius-lg: 16px;
+
+  --mw-spacing: 4px;
+}
+
+/* System preference is the default; an explicit data-theme wins above. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --mw-primary: #0f7b5f;
+    --mw-primary-hover: color-mix(in srgb, var(--mw-primary) 88%, #000000);
+    --mw-primary-foreground: #ffffff;
+
+    --mw-accent: #e8a317;
+    --mw-accent-foreground: #16201b;
+
+    --mw-danger: #d64545;
+    --mw-danger-hover: color-mix(in srgb, var(--mw-danger) 88%, #ffffff);
+    --mw-danger-foreground: #000000;
+
+    --mw-background: #101412;
+    --mw-surface: #101412;
+    --mw-surface-foreground: #f3efe6;
+    --mw-card: #171e1a;
+    --mw-card-foreground: #f3efe6;
+    --mw-foreground: #f3efe6;
+
+    --mw-muted: #202823;
+    --mw-muted-foreground: #a9b6ac;
+
+    --mw-border: #2d3a32;
+    --mw-ring: #e8a317;
+
+    --mw-radius: 12px;
+    --mw-radius-sm: 8px;
+    --mw-radius-lg: 16px;
+
+    --mw-spacing: 4px;
+  }
+}
+
+@theme inline {
+  --color-primary: var(--mw-primary);
+  --color-primary-hover: var(--mw-primary-hover);
+  --color-primary-foreground: var(--mw-primary-foreground);
+
+  --color-accent: var(--mw-accent);
+  --color-accent-foreground: var(--mw-accent-foreground);
+
+  --color-danger: var(--mw-danger);
+  --color-danger-hover: var(--mw-danger-hover);
+  --color-danger-foreground: var(--mw-danger-foreground);
+
+  --color-background: var(--mw-background);
+  --color-foreground: var(--mw-foreground);
+  --color-surface: var(--mw-surface);
+  --color-surface-foreground: var(--mw-surface-foreground);
+  --color-surface-raised: var(--mw-card);
+  --color-card: var(--mw-card);
+  --color-card-foreground: var(--mw-card-foreground);
+
+  --color-muted: var(--mw-muted);
+  --color-muted-foreground: var(--mw-muted-foreground);
+
+  --color-border: var(--mw-border);
+  --color-ring: var(--mw-ring);
+
+  --radius-base: var(--mw-radius);
+  --radius-sm: var(--mw-radius-sm);
+  --radius-lg: var(--mw-radius-lg);
+
+  --spacing: var(--mw-spacing);
+}
+
+@layer base {
+  body {
+    background-color: var(--mw-background);
+    color: var(--mw-foreground);
+  }
+}
+
+/* Numeric text (amounts, totals, quantities) uses tabular figures. */
+.mw-tabular-nums,
+[data-numeric="true"] {
+  font-variant-numeric: tabular-nums;
+}
