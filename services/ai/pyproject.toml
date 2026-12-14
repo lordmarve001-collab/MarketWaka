@@ -1,0 +1,44 @@
+[project]
+name = "marketwaka-ai"
+version = "0.0.0"
+description = "MarketWaka AI service (FastAPI skeleton)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.168.0",
+    "httpx==0.29.0",
+    "pydantic-settings==2.16.4",
+    "sentry-sdk==3.1.0",
+    "structlog==26.1.0",
+    "uvicorn==0.56.0",
+]
+
+[dependency-groups]
+dev = [
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "ruff==0.17.7",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+# B008 flags FastAPI's idiomatic Depends() parameter defaults.
+ignore = ["B008"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
