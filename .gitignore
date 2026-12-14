@@ -2,6 +2,7 @@
 node_modules/
 
 # Build output
+*.tsbuildinfo
 dist/
 build/
 .next/
@@ -25,6 +26,9 @@ packages/db/prisma/generated/
 
 # Coverage and test output
 coverage/
+test-results/
+playwright-report/
+next-env.d.ts
 
 # Logs
 *.log

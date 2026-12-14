@@ -1,0 +1,57 @@
+{
+  "shell": {
+    "businessName": "My Biznes",
+    "language": "Langaej",
+    "themeToggle": "Change theme",
+    "primaryNavigation": "Main menu",
+    "nav": {
+      "today": "Dis Day",
+      "ledger": "Leda",
+      "stock": "Stock",
+      "debtors": "People Wey Owe",
+      "reports": "Ripots",
+      "settings": "Settin"
+    }
+  },
+  "pages": {
+    "today": {
+      "title": "Dis Day",
+      "description": "Na wetin dey happen today bi dis.",
+      "emptyState": "Nothing dey here yet. Your first records go show here."
+    },
+    "ledger": {
+      "title": "Leda",
+      "description": "Money wey enter plus money wey comot, for one place.",
+      "emptyState": "Nothing dey here yet. Your first entries go show here."
+    },
+    "stock": {
+      "title": "Stock",
+      "description": "Wetin you get for shelf.",
+      "emptyState": "Nothing dey here yet. Your first stock items go show here."
+    },
+    "debtors": {
+      "title": "People Wey Owe",
+      "description": "People wey owe you, plus how much dem owe.",
+      "emptyState": "Nothing dey here yet. Debts wey remain go show here."
+    },
+    "reports": {
+      "title": "Ripots",
+      "description": "Summary of your sales plus stock.",
+      "emptyState": "Nothing dey here yet. Your first ripots go show here."
+    },
+    "settings": {
+      "title": "Settin",
+      "description": "As you want your biznes plus di app to be.",
+      "emptyState": "Nothing dey here yet. Your settin go show here."
+    }
+  },
+  "design": {
+    "title": "Design System",
+    "description": "Colour, letter size plus components for light plus dark side.",
+    "tokens": "Colour Tokens",
+    "typeScale": "Letter Sizes",
+    "components": "Components",
+    "lightTheme": "Light Side",
+    "darkTheme": "Dark Side"
+  }
+}

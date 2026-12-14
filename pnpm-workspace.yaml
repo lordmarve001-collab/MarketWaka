@@ -8,6 +8,7 @@ minimumReleaseAgeExclude:
   - eslint@10.17.0
   - bullmq@6.7.14
   - postcss@8.5.35
+  - next-intl@4.17.3
 allowBuilds:
   "@prisma/client": true
   "@prisma/engines": true

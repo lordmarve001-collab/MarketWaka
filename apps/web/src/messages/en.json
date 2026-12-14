@@ -1,0 +1,57 @@
+{
+  "shell": {
+    "businessName": "My Business",
+    "language": "Language",
+    "themeToggle": "Toggle theme",
+    "primaryNavigation": "Primary",
+    "nav": {
+      "today": "Today",
+      "ledger": "Ledger",
+      "stock": "Stock",
+      "debtors": "Debtors",
+      "reports": "Reports",
+      "settings": "Settings"
+    }
+  },
+  "pages": {
+    "today": {
+      "title": "Today",
+      "description": "Your day at a glance.",
+      "emptyState": "Nothing here yet. Your first records will show up here."
+    },
+    "ledger": {
+      "title": "Ledger",
+      "description": "Money in and out, in one place.",
+      "emptyState": "Nothing here yet. Your first entries will show up here."
+    },
+    "stock": {
+      "title": "Stock",
+      "description": "What you have on the shelf.",
+      "emptyState": "Nothing here yet. Your first stock items will show up here."
+    },
+    "debtors": {
+      "title": "Debtors",
+      "description": "People who owe you, and how much they owe.",
+      "emptyState": "Nothing here yet. Outstanding debts will show up here."
+    },
+    "reports": {
+      "title": "Reports",
+      "description": "Sales and stock summaries.",
+      "emptyState": "Nothing here yet. Your first reports will show up here."
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "Business and app preferences.",
+      "emptyState": "Nothing here yet. Your settings will show up here."
+    }
+  },
+  "design": {
+    "title": "Design system",
+    "description": "Tokens, type scale and components in light and dark themes.",
+    "tokens": "Colour tokens",
+    "typeScale": "Type scale",
+    "components": "Components",
+    "lightTheme": "Light theme",
+    "darkTheme": "Dark theme"
+  }
+}
