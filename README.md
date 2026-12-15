@@ -27,16 +27,21 @@ pnpm test
 ### Local infrastructure
 
 ```sh
-pnpm infra:up     # start PostgreSQL, Redis, MinIO (+bucket init) and Mailpit
+cp .env.example .env   # once: local environment (defaults are safe for local dev)
+pnpm infra:up          # start PostgreSQL, Redis, MinIO (+bucket init) and Mailpit
 pnpm infra:logs
-pnpm infra:down   # stop containers, keep data volumes
-pnpm infra:reset  # stop containers and drop data volumes
+pnpm infra:down        # stop containers (including app profile), keep data volumes
+pnpm infra:reset       # stop containers and drop data volumes
+pnpm stack:up          # build and start the full stack, app services included
 ```
 
 Services and host ports: PostgreSQL 16 on 5432, Redis 7 on 6379, MinIO API on 9000,
 MinIO console on http://localhost:9001, Mailpit UI on http://localhost:8025 and SMTP on 1025. Credentials are the local defaults from `.env.example` (`marketwaka` / `minioadmin`);
-the `minio-init` job creates the `marketwaka-dev` bucket. The `app` Compose profile will
-run api, worker, web and ai from `infra/docker/*.Dockerfile` (wired in Task 0.10).
+the `minio-init` job creates the `marketwaka-dev` bucket. The `app` Compose profile runs
+api (4000), worker (no port), web (3000) and ai (8000) from the multi-stage Dockerfiles in
+`infra/docker/`; `pnpm stack:up` builds them, waits for every healthcheck, and leaves the
+whole system running. App services read the repo-root `.env` (via Compose `env_file`, with
+container-network hosts such as `postgres` and `redis` overriding the localhost values).
 
 Note on the MinIO image: the official `minio/minio` Docker Hub images were removed in 2026
 and the upstream project archived. Local infrastructure therefore uses `pgsty/minio`, a

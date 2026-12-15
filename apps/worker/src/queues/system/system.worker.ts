@@ -25,27 +25,25 @@ export const SYSTEM_DEFAULT_JOB_OPTIONS: JobsOptions = {
 export function createSystemWorker({
   connection,
   logger,
+  queueName = SYSTEM_QUEUE_NAME,
 }: {
   connection: ConnectionOptions;
   logger: Logger;
+  queueName?: string;
 }): Worker<PingJobData, PingJobResult> {
-  const worker = new Worker<PingJobData, PingJobResult>(
-    SYSTEM_QUEUE_NAME,
-    createPingProcessor(logger),
-    {
-      connection,
-      removeOnComplete: SYSTEM_REMOVE_ON_COMPLETE,
-      removeOnFail: SYSTEM_REMOVE_ON_FAIL,
-    },
-  );
+  const worker = new Worker<PingJobData, PingJobResult>(queueName, createPingProcessor(logger), {
+    connection,
+    removeOnComplete: SYSTEM_REMOVE_ON_COMPLETE,
+    removeOnFail: SYSTEM_REMOVE_ON_FAIL,
+  });
 
   worker.on("completed", (job, result) => {
-    logger.info({ queue: SYSTEM_QUEUE_NAME, jobId: job.id, result }, "ping job completed");
+    logger.info({ queue: queueName, jobId: job.id, result }, "ping job completed");
   });
   worker.on("failed", (job, error) => {
     logger.error(
       {
-        queue: SYSTEM_QUEUE_NAME,
+        queue: queueName,
         jobId: job?.id,
         err: error,
         attemptsMade: job?.attemptsMade,

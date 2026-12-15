@@ -260,6 +260,9 @@ importers:
       pino:
         specifier: 10.4.0
         version: 10.4.0
+      pino-pretty:
+        specifier: 13.2.0
+        version: 13.2.0
       reflect-metadata:
         specifier: 0.2.2
         version: 0.2.2
@@ -300,9 +303,6 @@ importers:
       jest:
         specifier: 30.5.2
         version: 30.5.2(@types/node@26.6.12)(supports-color@8.1.1)
-      pino-pretty:
-        specifier: 13.2.0
-        version: 13.2.0
       supertest:
         specifier: 7.3.2
         version: 7.3.2(supports-color@8.1.1)
@@ -394,6 +394,9 @@ importers:
       pino:
         specifier: 10.4.0
         version: 10.4.0
+      pino-pretty:
+        specifier: 13.2.0
+        version: 13.2.0
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -410,9 +413,6 @@ importers:
       jest:
         specifier: 30.5.2
         version: 30.5.2(@types/node@26.6.12)(supports-color@8.1.1)
-      pino-pretty:
-        specifier: 13.2.0
-        version: 13.2.0
       tsx:
         specifier: 4.23.15
         version: 4.23.15

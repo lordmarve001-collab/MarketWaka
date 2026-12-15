@@ -1,0 +1,17 @@
+.git
+**/node_modules
+**/.venv
+**/dist
+**/.next
+**/.turbo
+.turbo
+coverage
+test-results
+playwright-report
+*.log
+**/.env
+**/.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store

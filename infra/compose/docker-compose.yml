@@ -1,5 +1,9 @@
 name: marketwaka
 
+x-app-env-file: &app-env-file
+  - path: ../../.env
+    required: false
+
 # Local infrastructure (default profile) plus the application services under
 # the `app` profile. The app services build from infra/docker/*.Dockerfile;
 # those Dockerfiles are wired in Task 0.10, and their healthchecks land then.
@@ -98,6 +102,7 @@ services:
       context: ../..
       dockerfile: infra/docker/api.Dockerfile
     restart: unless-stopped
+    env_file: *app-env-file
     environment:
       APP_ENV: ${APP_ENV:-local}
       NODE_ENV: ${NODE_ENV:-development}
@@ -133,6 +138,7 @@ services:
       context: ../..
       dockerfile: infra/docker/worker.Dockerfile
     restart: unless-stopped
+    env_file: *app-env-file
     environment:
       APP_ENV: ${APP_ENV:-local}
       NODE_ENV: ${NODE_ENV:-development}
@@ -163,6 +169,7 @@ services:
       context: ../..
       dockerfile: infra/docker/web.Dockerfile
     restart: unless-stopped
+    env_file: *app-env-file
     environment:
       APP_ENV: ${APP_ENV:-local}
       NODE_ENV: ${NODE_ENV:-development}
@@ -170,6 +177,7 @@ services:
       GIT_SHA: ${GIT_SHA:-local}
       WEB_URL: http://localhost:3000
       API_URL: http://api:4000
+      NEXT_PUBLIC_API_URL: http://localhost:4000
       SENTRY_DSN_WEB: ${SENTRY_DSN_WEB:-}
     ports:
       - "3000:3000"
@@ -183,6 +191,7 @@ services:
       context: ../..
       dockerfile: infra/docker/ai.Dockerfile
     restart: unless-stopped
+    env_file: *app-env-file
     environment:
       APP_ENV: ${APP_ENV:-local}
       LOG_LEVEL: ${LOG_LEVEL:-debug}

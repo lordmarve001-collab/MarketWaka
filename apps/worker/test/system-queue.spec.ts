@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import process from "node:process";
 
 import { Queue, QueueEvents } from "bullmq";
@@ -39,15 +40,19 @@ describe("system queue (local Redis)", () => {
     const producerConnection = createConnection();
     const queueEventsConnection = producerConnection.duplicate();
 
+    // Isolated queue so a separately running worker on the real system
+    // queue cannot claim the test job first.
+    const queueName = `${SYSTEM_QUEUE_NAME}-test-${randomUUID()}`;
     const worker = createSystemWorker({
       connection: workerConnection,
       logger,
+      queueName,
     });
-    const queue = new Queue(SYSTEM_QUEUE_NAME, {
+    const queue = new Queue(queueName, {
       connection: producerConnection,
       defaultJobOptions: SYSTEM_DEFAULT_JOB_OPTIONS,
     });
-    const queueEvents = new QueueEvents<PingJobResult>(SYSTEM_QUEUE_NAME, {
+    const queueEvents = new QueueEvents<PingJobResult>(queueName, {
       connection: queueEventsConnection,
     });
 
@@ -66,7 +71,12 @@ describe("system queue (local Redis)", () => {
       expect(Number.isNaN(Date.parse(result.at))).toBe(false);
       expect(infoCalls.some((call) => call.message === "ping job received")).toBe(true);
     } finally {
-      await Promise.allSettled([worker.close(), queue.close(), queueEvents.close()]);
+      await Promise.allSettled([worker.close()]);
+      await Promise.allSettled([
+        queue.obliterate({ force: true }),
+        queue.close(),
+        queueEvents.close(),
+      ]);
       workerConnection.disconnect();
       producerConnection.disconnect();
       queueEventsConnection.disconnect();
