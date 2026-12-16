@@ -9,7 +9,6 @@ import { AppModule } from "./app.module";
 import { configureApplication } from "./bootstrap";
 
 async function bootstrap(): Promise<void> {
-  console.log("deliberate lint error for CI verification");
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   const logger = app.get(Logger);
   app.useLogger(logger);
