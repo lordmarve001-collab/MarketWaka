@@ -57,6 +57,12 @@ jobs:
       - run: pnpm db:deploy
       - run: pnpm test
       - run: pnpm build
+        env:
+          # Source maps upload in CI only when these are configured.
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+          SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
+          NEXT_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN_WEB }}
 
   python:
     name: Python

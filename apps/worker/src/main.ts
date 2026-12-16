@@ -4,10 +4,12 @@ import { Redis } from "ioredis";
 
 import { loadConfig } from "./config.js";
 import { buildLogger } from "./observability/logger.js";
+import { captureWorkerException, initSentry } from "./observability/sentry.js";
 import { createSystemWorker } from "./queues/system/system.worker.js";
 
 async function main(): Promise<void> {
   const config = loadConfig();
+  initSentry(config);
   const logger = buildLogger(config);
 
   const connection = new Redis(config.REDIS_URL, {
@@ -17,7 +19,11 @@ async function main(): Promise<void> {
     logger.error({ err: error }, "redis connection error");
   });
 
-  const worker = createSystemWorker({ connection, logger });
+  const worker = createSystemWorker({
+    connection,
+    logger,
+    debugEnabled: config.APP_ENV === "local" || config.APP_ENV === "staging",
+  });
   logger.info(
     { queue: "system", env: config.APP_ENV, gitSha: config.GIT_SHA },
     "system worker started",
@@ -51,6 +57,7 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
+  captureWorkerException(error);
   const message = error instanceof Error ? error.message : String(error);
   process.stderr.write(`Failed to start worker: ${message}\n`);
   process.exit(1);

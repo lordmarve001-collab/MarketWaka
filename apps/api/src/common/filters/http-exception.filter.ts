@@ -1,6 +1,8 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
 import type { Request, Response } from "express";
 
+import { captureApiException } from "../../observability/sentry";
+
 interface ErrorShape {
   code: string;
   message: string;
@@ -107,6 +109,10 @@ export class HttpExceptionFilter implements ExceptionFilter {
       } else {
         code = codeForStatus(status);
       }
+    }
+
+    if (status >= 500) {
+      captureApiException(exception);
     }
 
     const logger = resolveRequestLogger(request);

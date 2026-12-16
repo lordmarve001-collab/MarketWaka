@@ -6,7 +6,6 @@ from collections.abc import Awaitable, Callable
 from contextvars import ContextVar
 from typing import Literal
 
-import sentry_sdk
 import structlog
 from fastapi import Depends, FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -18,6 +17,7 @@ from structlog.typing import EventDict, WrappedLogger
 from .config import Settings, get_settings
 from .health import router as health_router
 from .security import ApiError, error_body, require_internal_token
+from .sentry import init_sentry
 
 request_id_context: ContextVar[str] = ContextVar("request_id", default="unknown")
 
@@ -62,15 +62,6 @@ def configure_logging(settings: Settings) -> None:
         logger_factory=structlog.PrintLoggerFactory(sys.stdout),
         cache_logger_on_first_use=True,
     )
-
-
-def init_sentry(settings: Settings) -> None:
-    if settings.sentry_dsn_ai:
-        sentry_sdk.init(
-            dsn=settings.sentry_dsn_ai,
-            environment=settings.app_env,
-            release=settings.git_sha,
-        )
 
 
 class RequestIdMiddleware(BaseHTTPMiddleware):
@@ -132,6 +123,17 @@ def create_app() -> FastAPI:
     async def ping() -> PingResponse:
         logger.info("ping received")
         return PingResponse(pong=True)
+
+    @app.get(
+        "/debug/sentry-error",
+        dependencies=[Depends(require_internal_token)],
+    )
+    async def sentry_debug(
+        debug_settings: Settings = Depends(get_settings),
+    ) -> None:
+        if debug_settings.app_env not in ("local", "staging"):
+            raise ApiError(404, "NOT_FOUND", "Not Found")
+        raise RuntimeError("Sentry debug error (ai)")
 
     logger.info(
         "ai service configured",

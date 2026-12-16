@@ -25,4 +25,15 @@ export class DebugPingController {
     const { jobId, result } = await this.systemQueue.enqueuePing();
     return { jobId, pong: true, at: result.at };
   }
+
+  @Post("sentry-error")
+  @ApiOperation({ summary: "Throw a test error for Sentry (local/staging only)" })
+  @ApiResponse({ status: 500, description: "Deliberate test error" })
+  @ApiResponse({ status: 404, description: "Disabled outside local/staging" })
+  async sentryError(): Promise<never> {
+    if (this.config.APP_ENV !== "local" && this.config.APP_ENV !== "staging") {
+      throw new NotFoundException("Not Found");
+    }
+    throw new Error("Sentry debug error (api)");
+  }
 }

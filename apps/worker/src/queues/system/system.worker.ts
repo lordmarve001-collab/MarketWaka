@@ -1,8 +1,9 @@
 import { Worker, type ConnectionOptions, type JobsOptions } from "bullmq";
 
 import type { Logger } from "../../observability/logger.js";
+import { captureWorkerException } from "../../observability/sentry.js";
 
-import { createPingProcessor, type PingJobData, type PingJobResult } from "./ping.processor.js";
+import { createSystemProcessor, type PingJobData, type PingJobResult } from "./ping.processor.js";
 
 export const SYSTEM_QUEUE_NAME = "system";
 export const PING_JOB_NAME = "ping";
@@ -26,21 +27,28 @@ export function createSystemWorker({
   connection,
   logger,
   queueName = SYSTEM_QUEUE_NAME,
+  debugEnabled = false,
 }: {
   connection: ConnectionOptions;
   logger: Logger;
   queueName?: string;
+  debugEnabled?: boolean;
 }): Worker<PingJobData, PingJobResult> {
-  const worker = new Worker<PingJobData, PingJobResult>(queueName, createPingProcessor(logger), {
-    connection,
-    removeOnComplete: SYSTEM_REMOVE_ON_COMPLETE,
-    removeOnFail: SYSTEM_REMOVE_ON_FAIL,
-  });
+  const worker = new Worker<PingJobData, PingJobResult>(
+    queueName,
+    createSystemProcessor(logger, { debugEnabled }),
+    {
+      connection,
+      removeOnComplete: SYSTEM_REMOVE_ON_COMPLETE,
+      removeOnFail: SYSTEM_REMOVE_ON_FAIL,
+    },
+  );
 
   worker.on("completed", (job, result) => {
     logger.info({ queue: queueName, jobId: job.id, result }, "ping job completed");
   });
   worker.on("failed", (job, error) => {
+    captureWorkerException(error);
     logger.error(
       {
         queue: queueName,
