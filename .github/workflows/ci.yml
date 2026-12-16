@@ -47,7 +47,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       # Root `pnpm test` also runs the AI package's pytest via uv.
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: "services/ai/uv.lock"
@@ -67,7 +67,7 @@ jobs:
         working-directory: services/ai
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: "services/ai/uv.lock"
@@ -128,9 +128,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Gitleaks
-        uses: gitleaks/gitleaks-action@v3
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # Full-history scan via the pinned image (the action's diff range
+        # breaks on root-commit pushes).
+        run: docker run --rm -v "$PWD:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 detect --source=/repo --redact --no-banner -v
       - name: Dependency review
         if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@v5
