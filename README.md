@@ -1,5 +1,7 @@
 # MarketWaka
 
+[![CI](https://github.com/lordmarve001-collab/MarketWaka/actions/workflows/ci.yml/badge.svg)](https://github.com/lordmarve001-collab/MarketWaka/actions/workflows/ci.yml)
+
 WhatsApp-native AI bookkeeping and inventory platform for Nigerian informal traders.
 
 ## Increment 0 — foundation
