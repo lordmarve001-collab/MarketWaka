@@ -1,12 +1,13 @@
-import { ReadyResponseSchema } from "@marketwaka/shared";
+import { ReadinessResponseSchema } from "@marketwaka/shared";
 import request from "supertest";
 
 import { DATABASE_CLIENT, REDIS_CLIENT } from "../src/health/health.tokens";
 
+import { pollReady } from "./ready-helper";
 import { createTestApp } from "./test-app";
 
 describe("GET /ready with a dependency unreachable", () => {
-  it("returns 503 not_ready when the database is unreachable", async () => {
+  it("returns 503 degraded with database: fail when the database is unreachable", async () => {
     const app = await createTestApp({}, (builder) =>
       builder.overrideProvider(DATABASE_CLIENT).useValue({
         $queryRaw: async (): Promise<never> => {
@@ -16,12 +17,13 @@ describe("GET /ready with a dependency unreachable", () => {
       }),
     );
     try {
-      const response = await request(app.getHttpServer()).get("/ready").expect(503);
+      const { status, body } = await pollReady(app, (ready) => ready.checks["redis"] === "ok");
 
-      const parsed = ReadyResponseSchema.parse(response.body);
-      expect(parsed.status).toBe("not_ready");
-      expect(parsed.checks?.["postgres"]?.status).toBe("down");
-      expect(parsed.checks?.["redis"]?.status).toBe("up");
+      expect(status).toBe(503);
+      const parsed = ReadinessResponseSchema.parse(body);
+      expect(parsed.status).toBe("degraded");
+      expect(parsed.checks["database"]).toBe("fail");
+      expect(parsed.checks["redis"]).toBe("ok");
 
       await request(app.getHttpServer()).get("/health").expect(200);
     } finally {
@@ -29,7 +31,7 @@ describe("GET /ready with a dependency unreachable", () => {
     }
   });
 
-  it("returns 503 not_ready when redis is unreachable", async () => {
+  it("returns 503 degraded with redis: fail when redis is unreachable", async () => {
     const app = await createTestApp({}, (builder) =>
       builder.overrideProvider(REDIS_CLIENT).useValue({
         ping: async (): Promise<never> => {
@@ -40,12 +42,13 @@ describe("GET /ready with a dependency unreachable", () => {
       }),
     );
     try {
-      const response = await request(app.getHttpServer()).get("/ready").expect(503);
+      const { status, body } = await pollReady(app, (ready) => ready.checks["database"] === "ok");
 
-      const parsed = ReadyResponseSchema.parse(response.body);
-      expect(parsed.status).toBe("not_ready");
-      expect(parsed.checks?.["postgres"]?.status).toBe("up");
-      expect(parsed.checks?.["redis"]?.status).toBe("down");
+      expect(status).toBe(503);
+      const parsed = ReadinessResponseSchema.parse(body);
+      expect(parsed.status).toBe("degraded");
+      expect(parsed.checks["database"]).toBe("ok");
+      expect(parsed.checks["redis"]).toBe("fail");
     } finally {
       await app.close();
     }

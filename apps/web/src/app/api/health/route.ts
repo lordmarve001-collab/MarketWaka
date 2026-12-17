@@ -1,14 +1,14 @@
 import process from "node:process";
 
-import { HealthResponseSchema } from "@marketwaka/shared";
+import { LivenessResponseSchema } from "@marketwaka/shared";
 import { NextResponse } from "next/server";
 
 export function GET(): NextResponse {
-  const body = HealthResponseSchema.parse({
+  const body = LivenessResponseSchema.parse({
     status: "ok",
-    timestamp: new Date().toISOString(),
-    uptimeSeconds: process.uptime(),
+    service: "web",
     version: process.env.GIT_SHA ?? "local",
+    uptime_s: Math.round(process.uptime()),
   });
 
   return NextResponse.json(body);

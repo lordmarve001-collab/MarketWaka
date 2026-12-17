@@ -1,5 +1,4 @@
 import time
-from datetime import UTC, datetime
 from typing import Literal
 
 from fastapi import APIRouter, Depends
@@ -12,20 +11,20 @@ router = APIRouter()
 _STARTED_AT = time.monotonic()
 
 
-class HealthResponse(BaseModel):
+class LivenessResponse(BaseModel):
     status: Literal["ok"]
-    timestamp: datetime
-    uptimeSeconds: float
+    service: Literal["ai"]
     version: str
+    uptime_s: int
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("/health", response_model=LivenessResponse)
 async def health(
     settings: Settings = Depends(get_settings),
-) -> HealthResponse:
-    return HealthResponse(
+) -> LivenessResponse:
+    return LivenessResponse(
         status="ok",
-        timestamp=datetime.now(UTC),
-        uptimeSeconds=max(0.0, time.monotonic() - _STARTED_AT),
+        service="ai",
         version=settings.git_sha,
+        uptime_s=round(max(0.0, time.monotonic() - _STARTED_AT)),
     )

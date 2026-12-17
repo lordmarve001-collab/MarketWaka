@@ -1,5 +1,3 @@
-from datetime import datetime
-
 import httpx
 from fastapi.testclient import TestClient
 
@@ -15,10 +13,10 @@ def test_health_works_without_a_token(client: TestClient) -> None:
     assert response.status_code == 200
     body = response.json()
     assert body["status"] == "ok"
+    assert body["service"] == "ai"
     assert body["version"] == "test-sha"
-    assert body["uptimeSeconds"] >= 0
-    # Timestamp is a parseable ISO-8601 datetime.
-    assert datetime.fromisoformat(body["timestamp"]) is not None
+    assert body["uptime_s"] >= 0
+    assert isinstance(body["uptime_s"], int)
     assert response.headers["x-request-id"]
 
 

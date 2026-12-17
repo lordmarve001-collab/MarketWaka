@@ -1,7 +1,8 @@
-import { HealthResponseSchema, ReadyResponseSchema } from "@marketwaka/shared";
+import { LivenessResponseSchema, ReadinessResponseSchema } from "@marketwaka/shared";
 import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 
+import { pollReady } from "./ready-helper";
 import { createTestApp } from "./test-app";
 
 describe("health endpoints (infrastructure up)", () => {
@@ -18,19 +19,21 @@ describe("health endpoints (infrastructure up)", () => {
   it("GET /health returns the documented liveness shape", async () => {
     const response = await request(app.getHttpServer()).get("/health").expect(200);
 
-    const parsed = HealthResponseSchema.parse(response.body);
+    const parsed = LivenessResponseSchema.parse(response.body);
     expect(parsed.status).toBe("ok");
-    expect(parsed.timestamp).toBeDefined();
-    expect(parsed.uptimeSeconds).toBeGreaterThanOrEqual(0);
+    expect(parsed.service).toBe("api");
+    expect(parsed.version).toBe("test");
+    expect(parsed.uptime_s).toBeGreaterThanOrEqual(0);
     expect(response.headers["x-request-id"]).toBeDefined();
   });
 
-  it("GET /ready returns 200 ready with postgres and redis up", async () => {
-    const response = await request(app.getHttpServer()).get("/ready").expect(200);
+  it("GET /ready returns 200 ok with database and redis available", async () => {
+    const { status, body } = await pollReady(app, (ready) => ready.status === "ok");
 
-    const parsed = ReadyResponseSchema.parse(response.body);
-    expect(parsed.status).toBe("ready");
-    expect(parsed.checks?.["postgres"]?.status).toBe("up");
-    expect(parsed.checks?.["redis"]?.status).toBe("up");
+    expect(status).toBe(200);
+    const parsed = ReadinessResponseSchema.parse(body);
+    expect(parsed.status).toBe("ok");
+    expect(parsed.checks["database"]).toBe("ok");
+    expect(parsed.checks["redis"]).toBe("ok");
   });
 });

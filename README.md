@@ -105,8 +105,10 @@ marketwaka/
 - **Port already in use** (e.g. `5432`, `3000`, `4000`, `8000`, `6379`, `9000`): another
   service is listening. Find it with `Get-NetTCPConnection -LocalPort 5432` (PowerShell) or
   `netstat -ano | findstr :5432`, then either stop that service or remap the port. For a
-  local PostgreSQL already running on 5432, set `POSTGRES_PORT=15432` in
-  `infra/compose/.env` and point `DATABASE_URL` in `.env` at `localhost:15432`.
+  local PostgreSQL already running on 5432, set `POSTGRES_PORT=15432` in `.env` (it is
+  also read by the `--env-file .env` stack commands) and point `DATABASE_URL` in `.env`
+  at `localhost:15432`, then recreate the container with
+  `docker compose -f infra/compose/docker-compose.yml up -d postgres`.
 - **Docker not running** (`failed to connect to the docker API`): start Docker Desktop
   (`docker desktop start`) and wait until `docker ps` works.
 - **Stale volumes or data**: `pnpm infra:reset` drops the volumes, then `pnpm infra:up`

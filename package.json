@@ -12,6 +12,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "verify": "node scripts/verify.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "infra:up": "docker compose -f infra/compose/docker-compose.yml up -d && docker compose -f infra/compose/docker-compose.yml up -d --wait --wait-timeout 180 postgres redis minio mailpit",

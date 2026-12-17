@@ -1,34 +1,31 @@
 import { z } from "zod";
 
 /**
- * Liveness response: the process is up. Only `status` is required so partial
- * responses from minimal probes remain valid; detail fields are additive.
+ * Liveness response (GET /health on api and ai, GET /api/health on web):
+ * the process is up. `service` names the service, `version` is GIT_SHA and
+ * `uptime_s` the process uptime in seconds.
  */
-export const HealthResponseSchema = z.object({
+export const LivenessResponseSchema = z.object({
   status: z.literal("ok"),
-  timestamp: z.iso.datetime({ offset: true }).optional(),
-  uptimeSeconds: z.number().nonnegative().optional(),
-  version: z.string().min(1).optional(),
+  service: z.string().min(1),
+  version: z.string().min(1),
+  uptime_s: z.number().nonnegative(),
 });
 
-export type HealthResponse = z.infer<typeof HealthResponseSchema>;
+export type LivenessResponse = z.infer<typeof LivenessResponseSchema>;
 
-export const ReadinessCheckSchema = z.object({
-  status: z.enum(["up", "down"]),
-  latencyMs: z.number().nonnegative().optional(),
-  message: z.string().optional(),
-});
+export const ReadinessCheckStatusSchema = z.enum(["ok", "fail"]);
 
-export type ReadinessCheck = z.infer<typeof ReadinessCheckSchema>;
+export type ReadinessCheckStatus = z.infer<typeof ReadinessCheckStatusSchema>;
 
 /**
- * Readiness response: whether the process can serve traffic. `status` is
- * `"ready"` only when every check that ran is `"up"`; `"not_ready"` otherwise.
+ * Readiness response (GET /ready on api): `status` is "ok" only when every
+ * dependency check is "ok"; otherwise "degraded" (served with HTTP 503) and
+ * the failing checks are marked "fail".
  */
-export const ReadyResponseSchema = z.object({
-  status: z.enum(["ready", "not_ready"]),
-  timestamp: z.iso.datetime({ offset: true }).optional(),
-  checks: z.record(z.string(), ReadinessCheckSchema).optional(),
+export const ReadinessResponseSchema = z.object({
+  status: z.enum(["ok", "degraded"]),
+  checks: z.record(z.string(), ReadinessCheckStatusSchema),
 });
 
-export type ReadyResponse = z.infer<typeof ReadyResponseSchema>;
+export type ReadinessResponse = z.infer<typeof ReadinessResponseSchema>;

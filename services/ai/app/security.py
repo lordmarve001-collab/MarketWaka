@@ -20,7 +20,8 @@ def error_body(code: str, message: str, request_id: str) -> dict[str, object]:
         "error": {
             "code": code,
             "message": message,
-            "requestId": request_id,
+            "request_id": request_id,
+            "details": [],
         }
     }
 
@@ -35,4 +36,4 @@ async def require_internal_token(
         supplied.encode("utf-8"),
         settings.internal_ai_token.encode("utf-8"),
     ):
-        raise ApiError(401, "UNAUTHORIZED", "Invalid or missing internal token")
+        raise ApiError(401, "UNAUTHENTICATED", "Invalid or missing internal token")

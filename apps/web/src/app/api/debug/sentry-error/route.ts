@@ -10,7 +10,8 @@ export function GET(): NextResponse {
         error: {
           code: "NOT_FOUND",
           message: "Not Found",
-          requestId: randomUUID(),
+          request_id: randomUUID(),
+          details: [],
         },
       },
       { status: 404 },

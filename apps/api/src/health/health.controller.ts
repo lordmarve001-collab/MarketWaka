@@ -1,6 +1,6 @@
 import process from "node:process";
 
-import type { HealthResponse, ReadyResponse } from "@marketwaka/shared";
+import type { LivenessResponse, ReadinessResponse } from "@marketwaka/shared";
 import { Controller, Get, HttpException, Inject, Res } from "@nestjs/common";
 import { ApiOperation, ApiResponse, ApiTags } from "@nestjs/swagger";
 import { HealthCheckService } from "@nestjs/terminus";
@@ -16,27 +16,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function toReadinessChecks(details: unknown): ReadyResponse["checks"] {
-  const checks: NonNullable<ReadyResponse["checks"]> = {};
-  if (!isRecord(details)) {
-    return checks;
-  }
-  for (const key of ["postgres", "redis"] as const) {
-    const value = details[key];
-    if (isRecord(value) && value["status"] === "up") {
-      const latencyMs = value["latencyMs"];
-      checks[key] = typeof latencyMs === "number" ? { status: "up", latencyMs } : { status: "up" };
-    } else if (isRecord(value)) {
-      const latencyMs = value["latencyMs"];
-      const message = value["message"];
-      checks[key] = {
-        status: "down",
-        ...(typeof latencyMs === "number" ? { latencyMs } : {}),
-        ...(typeof message === "string" ? { message } : {}),
-      };
-    } else {
-      checks[key] = { status: "down", message: "no result" };
-    }
+const CHECK_NAMES = [
+  ["database", "postgres"],
+  ["redis", "redis"],
+] as const;
+
+function toReadinessChecks(details: unknown): ReadinessResponse["checks"] {
+  const checks: ReadinessResponse["checks"] = {};
+  for (const [name, key] of CHECK_NAMES) {
+    const value = isRecord(details) ? details[key] : undefined;
+    checks[name] = isRecord(value) && value["status"] === "up" ? "ok" : "fail";
   }
   return checks;
 }
@@ -54,22 +43,21 @@ export class HealthController {
   @Get("health")
   @ApiOperation({ summary: "Liveness probe (no dependencies)" })
   @ApiResponse({ status: 200, description: "Process is up" })
-  async liveness(): Promise<HealthResponse> {
+  async liveness(): Promise<LivenessResponse> {
     await this.healthCheckService.check([]);
     return {
       status: "ok",
-      timestamp: new Date().toISOString(),
-      uptimeSeconds: process.uptime(),
+      service: "api",
       version: this.config.GIT_SHA,
+      uptime_s: Math.round(process.uptime()),
     };
   }
 
   @Get("ready")
-  @ApiOperation({ summary: "Readiness probe (PostgreSQL and Redis)" })
-  @ApiResponse({ status: 200, description: "Ready to serve traffic" })
+  @ApiOperation({ summary: "Readiness probe (database and Redis)" })
+  @ApiResponse({ status: 200, description: "All dependencies available" })
   @ApiResponse({ status: 503, description: "A dependency is unavailable" })
-  async readiness(@Res({ passthrough: true }) response: Response): Promise<ReadyResponse> {
-    const timestamp = new Date().toISOString();
+  async readiness(@Res({ passthrough: true }) response: Response): Promise<ReadinessResponse> {
     try {
       const result = await this.healthCheckService.check([
         () => this.postgres.check("postgres"),
@@ -78,10 +66,10 @@ export class HealthController {
       const checks = toReadinessChecks(result.details);
       if (result.status === "ok" || result.status === "degraded") {
         response.status(200);
-        return { status: "ready", timestamp, checks };
+        return { status: "ok", checks };
       }
       response.status(503);
-      return { status: "not_ready", timestamp, checks };
+      return { status: "degraded", checks };
     } catch (error: unknown) {
       // Terminus throws ServiceUnavailableException carrying the full
       // result (including per-dependency details) when a check is down.
@@ -93,17 +81,7 @@ export class HealthController {
         }
       }
       response.status(503);
-      return {
-        status: "not_ready",
-        timestamp,
-        checks:
-          details !== undefined
-            ? toReadinessChecks(details)
-            : {
-                postgres: { status: "down", message: "Postgres check failed" },
-                redis: { status: "down", message: "Redis check failed" },
-              },
-      };
+      return { status: "degraded", checks: toReadinessChecks(details) };
     }
   }
 }

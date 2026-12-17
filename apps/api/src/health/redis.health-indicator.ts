@@ -3,7 +3,7 @@ import { HealthIndicatorService } from "@nestjs/terminus";
 
 import { REDIS_CLIENT, type RedisClientLike } from "./health.tokens";
 
-const CHECK_TIMEOUT_MS = 2000;
+const CHECK_TIMEOUT_MS = 5000;
 
 async function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -32,10 +32,10 @@ export class RedisHealthIndicator implements OnModuleDestroy {
     try {
       await withTimeout(this.redis.ping(), CHECK_TIMEOUT_MS);
       return this.healthIndicatorService.check(key).up({ latencyMs: Date.now() - startedAt });
-    } catch {
+    } catch (error) {
       return this.healthIndicatorService.check(key).down({
         latencyMs: Date.now() - startedAt,
-        message: "Redis check failed",
+        message: `Redis check failed: ${error instanceof Error ? error.message : String(error)}`,
       });
     }
   }

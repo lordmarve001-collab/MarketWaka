@@ -15,10 +15,10 @@ describe("GET /api/debug/sentry-error", () => {
     expect(response.status).toBe(404);
 
     const body = (await response.json()) as {
-      error: { code: string; requestId: string };
+      error: { code: string; request_id: string };
     };
     expect(body.error.code).toBe("NOT_FOUND");
-    expect(body.error.requestId).toBeDefined();
+    expect(body.error.request_id).toBeDefined();
   });
 
   it("throws the test error when APP_ENV is local", () => {

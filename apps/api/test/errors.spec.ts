@@ -1,3 +1,4 @@
+import { ErrorResponseSchema } from "@marketwaka/shared";
 import { BadRequestException, type ArgumentsHost } from "@nestjs/common";
 import request from "supertest";
 
@@ -6,6 +7,8 @@ import { HttpExceptionFilter } from "../src/common/filters/http-exception.filter
 import { createTestApp } from "./test-app";
 
 describe("error shape and request id", () => {
+  let app: Awaited<ReturnType<typeof createTestApp>>;
+
   beforeAll(async () => {
     app = await createTestApp();
   });
@@ -14,14 +17,13 @@ describe("error shape and request id", () => {
     await app.close();
   });
 
-  let app: Awaited<ReturnType<typeof createTestApp>>;
-
   it("unknown routes return NOT_FOUND with the request id in body and header", async () => {
     const response = await request(app.getHttpServer()).get("/does-not-exist").expect(404);
 
-    expect(response.body.error.code).toBe("NOT_FOUND");
-    expect(typeof response.body.error.requestId).toBe("string");
-    expect(response.headers["x-request-id"]).toBe(response.body.error.requestId);
+    const parsed = ErrorResponseSchema.parse(response.body);
+    expect(parsed.error.code).toBe("NOT_FOUND");
+    expect(parsed.error.details).toEqual([]);
+    expect(response.headers["x-request-id"]).toBe(parsed.error.request_id);
     expect(JSON.stringify(response.body)).not.toContain("stack");
   });
 
@@ -36,7 +38,7 @@ describe("error shape and request id", () => {
       .get("/missing")
       .set("x-request-id", "test-request-123")
       .expect(404);
-    expect(missing.body.error.requestId).toBe("test-request-123");
+    expect(missing.body.error.request_id).toBe("test-request-123");
     expect(missing.headers["x-request-id"]).toBe("test-request-123");
   });
 
@@ -94,23 +96,28 @@ describe("HttpExceptionFilter (unit)", () => {
     filter.catch(new Error("boom secret internals"), host);
 
     expect(status).toHaveBeenCalledWith(500);
-    const body = json.mock.calls.at(0)?.at(0) as { error: Record<string, string> };
+    const body = json.mock.calls.at(0)?.at(0) as {
+      error: { code: string; message: string; request_id: string; details: unknown[] };
+    };
     expect(body.error.code).toBe("INTERNAL_ERROR");
     expect(body.error.message).toBe("Internal server error");
-    expect(body.error.requestId).toBe("req-unit-1");
+    expect(body.error.request_id).toBe("req-unit-1");
+    expect(body.error.details).toEqual([]);
     expect(JSON.stringify(body)).not.toContain("boom");
   });
 
-  it("maps a 400 HttpException to VALIDATION_ERROR", () => {
+  it("maps a 400 HttpException to VALIDATION_FAILED", () => {
     const { host, status, json } = createMockHost();
     const filter = new HttpExceptionFilter();
 
     filter.catch(new BadRequestException("bad input"), host);
 
     expect(status).toHaveBeenCalledWith(400);
-    const body = json.mock.calls.at(0)?.at(0) as { error: Record<string, string> };
-    expect(body.error.code).toBe("VALIDATION_ERROR");
+    const body = json.mock.calls.at(0)?.at(0) as {
+      error: { code: string; message: string; request_id: string };
+    };
+    expect(body.error.code).toBe("VALIDATION_FAILED");
     expect(body.error.message).toBe("bad input");
-    expect(body.error.requestId).toBe("req-unit-1");
+    expect(body.error.request_id).toBe("req-unit-1");
   });
 });

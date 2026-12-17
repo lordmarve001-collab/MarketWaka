@@ -1,13 +1,14 @@
+import type { ErrorCode } from "@marketwaka/shared";
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException } from "@nestjs/common";
 import type { Request, Response } from "express";
 
 import { captureApiException } from "../../observability/sentry";
 
 interface ErrorShape {
-  code: string;
+  code: ErrorCode;
   message: string;
-  requestId: string;
-  details?: unknown;
+  request_id: string;
+  details: unknown[];
 }
 
 interface RequestLoggerLike {
@@ -18,22 +19,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function codeForStatus(status: number): string {
+function codeForStatus(status: number): ErrorCode {
   switch (status) {
     case 400:
-      return "VALIDATION_ERROR";
+    case 422:
+      return "VALIDATION_FAILED";
     case 401:
-      return "UNAUTHORIZED";
+      return "UNAUTHENTICATED";
     case 403:
       return "FORBIDDEN";
     case 404:
       return "NOT_FOUND";
     case 409:
       return "CONFLICT";
-    case 422:
-      return "UNPROCESSABLE_ENTITY";
+    case 429:
+      return "RATE_LIMITED";
+    case 503:
+      return "DEPENDENCY_UNAVAILABLE";
     default:
-      return `HTTP_${status}`;
+      return "INTERNAL_ERROR";
   }
 }
 
@@ -61,11 +65,9 @@ function resolveRequestLogger(request: Request): RequestLoggerLike | undefined {
 
 /**
  * Global error shape (Section 5):
- * `{ error: { code, message, requestId, details? } }`.
- *
- * 5xx and unknown errors always surface as INTERNAL_ERROR with a generic
- * message and the request id; stack traces and internals never reach the
- * response body.
+ * `{ error: { code, message, request_id, details } }` using the stable code
+ * set. 5xx and unknown errors always surface as INTERNAL_ERROR with a
+ * generic message; stack traces and internals never reach the body.
  */
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
@@ -76,10 +78,9 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const requestId = resolveRequestId(request);
 
     let status = 500;
-    let code = "INTERNAL_ERROR";
+    let code: ErrorCode = "INTERNAL_ERROR";
     let message = "Internal server error";
-    let details: unknown;
-    let includeDetails = false;
+    let details: unknown[] = [];
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
@@ -92,20 +93,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
           message = bodyMessage;
         } else if (Array.isArray(bodyMessage)) {
           message = "Validation failed";
-          details = bodyMessage.filter((item): item is string => typeof item === "string");
-          includeDetails = true;
+          details = bodyMessage;
         }
         const bodyDetails = body["details"];
-        if (bodyDetails !== undefined) {
+        if (Array.isArray(bodyDetails)) {
           details = bodyDetails;
-          includeDetails = true;
         }
       }
       if (status >= 500) {
         code = "INTERNAL_ERROR";
         message = "Internal server error";
-        includeDetails = false;
-        details = undefined;
+        details = [];
       } else {
         code = codeForStatus(status);
       }
@@ -128,9 +126,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
       );
     }
 
-    const error: ErrorShape = includeDetails
-      ? { code, message, requestId, details }
-      : { code, message, requestId };
+    const error: ErrorShape = { code, message, request_id: requestId, details };
     response.status(status).json({ error });
   }
 }

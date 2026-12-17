@@ -18,7 +18,7 @@ describe("POST /internal/debug/ping", () => {
     const response = await request(app.getHttpServer()).post("/internal/debug/ping").expect(404);
 
     expect(response.body.error.code).toBe("NOT_FOUND");
-    expect(response.headers["x-request-id"]).toBe(response.body.error.requestId);
+    expect(response.headers["x-request-id"]).toBe(response.body.error.request_id);
   });
 
   it("enables the sentry debug route when APP_ENV=staging", async () => {
@@ -40,7 +40,7 @@ describe("POST /internal/debug/sentry-error (local)", () => {
 
       expect(response.body.error.code).toBe("INTERNAL_ERROR");
       expect(response.body.error.message).toBe("Internal server error");
-      expect(response.headers["x-request-id"]).toBe(response.body.error.requestId);
+      expect(response.headers["x-request-id"]).toBe(response.body.error.request_id);
     } finally {
       await app.close();
     }
