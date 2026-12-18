@@ -1,13 +1,13 @@
-FROM ghcr.io/astral-sh/uv:0.13.15 AS uv-bin
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv-bin
 
-FROM python:3.13.15-slim AS builder
+FROM python:3.15.3-slim AS builder
 COPY --from=uv-bin /uv /uvx /bin/
 WORKDIR /app
 COPY services/ai/pyproject.toml services/ai/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY services/ai/app ./app
 
-FROM python:3.13.15-slim AS runtime
+FROM python:3.15.3-slim AS runtime
 ENV PYTHONUNBUFFERED=1 \
     PATH="/app/.venv/bin:$PATH"
 WORKDIR /app
