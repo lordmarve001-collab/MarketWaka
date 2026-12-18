@@ -50,13 +50,11 @@ For each event, open it in its project and check:
 
 ## 4. Confirm scrubbing
 
-Send a request carrying sensitive data, for example:
+Send a request carrying sensitive data with an auth header and a body of fake
+sensitive fields, for example:
 
 ```sh
-curl -X POST http://localhost:4000/internal/debug/sentry-error \
-  -H "Authorization: Bearer should-not-appear" \
-  -H "Content-Type: application/json" \
-  -d '{"phone":"+2348031234567","password":"should-not-appear"}'
+node -e "fetch('http://localhost:4000/internal/debug/sentry-error',{method:'POST',headers:{authorization:'Bearer dummy-value','content-type':'application/json'},body:JSON.stringify({phone:'+2348031234567',password:'dummy-value'})})"
 ```
 
 In the Sentry event, request headers and body fields named like
