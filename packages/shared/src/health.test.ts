@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { ErrorResponseSchema, LivenessResponseSchema, ReadinessResponseSchema } from "./index.js";
+import { ErrorResponseSchema } from "./errors.js";
+import { LivenessResponseSchema, ReadinessResponseSchema } from "./health.js";
 
 describe("LivenessResponseSchema", () => {
   it("accepts the documented shape", () => {

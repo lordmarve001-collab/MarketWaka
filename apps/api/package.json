@@ -9,7 +9,7 @@
     "dev": "nest start --watch --builder swc",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "jest --config jest.config.cjs --runInBand"
+    "test": "jest --config jest.config.cjs --runInBand --coverage"
   },
   "dependencies": {
     "@marketwaka/db": "workspace:*",

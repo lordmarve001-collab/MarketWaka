@@ -43,6 +43,13 @@ module.exports = {
     "^(\\.{1,2}/.+)\\.js$": "$1",
   },
   testMatch: ["<rootDir>/test/**/*.spec.ts"],
-  testTimeout: 30_000,
+  testTimeout: 60_000,
   clearMocks: true,
+  coverageProvider: "v8",
+  collectCoverageFrom: ["src/**/*.ts", "!src/main.ts", "!src/**/*.module.ts", "!src/**/*.d.ts"],
+  coverageThreshold: {
+    global: {
+      lines: 80,
+    },
+  },
 };

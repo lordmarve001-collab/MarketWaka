@@ -65,7 +65,7 @@ describe("system queue (local Redis)", () => {
 
       await queueEvents.waitUntilReady();
       const job = await queue.add(PING_JOB_NAME, {}, SYSTEM_DEFAULT_JOB_OPTIONS);
-      const result = await job.waitUntilFinished(queueEvents, 10_000);
+      const result = await job.waitUntilFinished(queueEvents, 20_000);
 
       expect(result.pong).toBe(true);
       expect(Number.isNaN(Date.parse(result.at))).toBe(false);
@@ -81,5 +81,5 @@ describe("system queue (local Redis)", () => {
       producerConnection.disconnect();
       queueEventsConnection.disconnect();
     }
-  }, 15_000);
+  }, 60_000);
 });

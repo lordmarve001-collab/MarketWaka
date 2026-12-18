@@ -46,7 +46,9 @@ services:
   minio:
     # Official minio/minio Docker Hub images were removed in 2026; pgsty/minio
     # is a maintained downstream build of the archived upstream (see README).
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    # Pinned by digest (tag RELEASE.2026-08-04T00-00-00Z) for local
+    # development only; see ADR 0009.
+    image: pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
     restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
@@ -65,7 +67,7 @@ services:
       start_period: 10s
 
   minio-init:
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    image: pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
     restart: "no"
     depends_on:
       minio:

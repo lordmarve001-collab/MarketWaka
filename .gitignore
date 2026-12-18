@@ -26,6 +26,9 @@ packages/db/prisma/generated/
 
 # Coverage and test output
 coverage/
+.coverage
+.coverage.*
+htmlcov/
 test-results/
 playwright-report/
 next-env.d.ts
