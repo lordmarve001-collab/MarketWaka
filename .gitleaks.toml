@@ -1,0 +1,9 @@
+# Extends the default gitleaks rules. The allowlist only covers clearly
+# fake placeholder values used in documentation examples - never real
+# credentials - so the history scan stays meaningful.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Dummy placeholder values in documentation examples"
+regexes = ['''should-not-appear''', '''dummy-value''']
