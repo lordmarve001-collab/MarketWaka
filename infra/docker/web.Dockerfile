@@ -1,4 +1,4 @@
-FROM node:26.15.0-alpine AS base
+FROM node:26.15.1-alpine AS base
 RUN apk add --no-cache libc6-compat \
     && npm install -g pnpm@12.29.0
 WORKDIR /app
@@ -18,7 +18,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 COPY . .
 RUN pnpm --filter @marketwaka/web... run build
 
-FROM node:26.15.0-alpine AS runtime
+FROM node:26.15.1-alpine AS runtime
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0

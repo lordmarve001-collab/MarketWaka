@@ -1,4 +1,4 @@
-FROM node:26.15.0-alpine AS base
+FROM node:26.15.1-alpine AS base
 RUN apk add --no-cache libc6-compat \
     && npm install -g pnpm@12.29.0
 WORKDIR /app
@@ -30,7 +30,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     && rm -rf "$CLIENT_DEST_DIR/.prisma/client" \
     && cp -r "$CLIENT_SRC" "$CLIENT_DEST_DIR/.prisma/client"
 
-FROM node:26.15.0-alpine AS runtime
+FROM node:26.15.1-alpine AS runtime
 ENV NODE_ENV=production
 RUN addgroup -S marketwaka && adduser -S marketwaka -G marketwaka
 WORKDIR /app

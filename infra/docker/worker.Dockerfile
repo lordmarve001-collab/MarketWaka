@@ -1,4 +1,4 @@
-FROM node:26.15.0-alpine AS base
+FROM node:26.15.1-alpine AS base
 RUN apk add --no-cache libc6-compat \
     && npm install -g pnpm@12.29.0
 WORKDIR /app
@@ -21,7 +21,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm --filter @marketwaka/worker... run build \
     && pnpm --filter @marketwaka/worker deploy --prod --trust-lockfile --prefer-offline /pruned/worker
 
-FROM node:26.15.0-alpine AS runtime
+FROM node:26.15.1-alpine AS runtime
 ENV NODE_ENV=production
 RUN addgroup -S marketwaka && adduser -S marketwaka -G marketwaka
 WORKDIR /app
